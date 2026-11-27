@@ -6,6 +6,14 @@ Everything runs on your machine. The crawled graph is saved in `data/graph.db` (
 
 ## Quick start
 
+On macOS or Linux, with Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, open a terminal and run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Github11200/instagraph/main/install.sh | bash
+```
+
+This clones the project into `~/instagraph` and starts it locally. It will not overwrite an existing directory. To choose a different location, run `curl -fsSL https://raw.githubusercontent.com/Github11200/instagraph/main/install.sh | INSTAGRAPH_INSTALL_DIR="$HOME/my-instagraph" bash`. To start it again later, run `~/instagraph/start.sh` (or use your chosen directory). Review the installer at the URL above before running it. Windows users can use the manual instructions below in a suitable Python environment.
+
 Run `./start.sh` to install dependencies as needed and start the app. This requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 Or run the commands manually:
