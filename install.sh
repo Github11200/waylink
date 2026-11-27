@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-for command in git uv; do
+for command in curl tar; do
   if ! command -v "$command" >/dev/null 2>&1; then
     echo "Error: $command is required." >&2
-    if [ "$command" = uv ]; then
-      echo "Install uv: https://docs.astral.sh/uv/getting-started/installation/" >&2
-    fi
     exit 1
   fi
 done
@@ -17,7 +14,20 @@ if [ -e "$destination" ]; then
   exit 1
 fi
 
-git clone -- https://github.com/Github11200/instagraph.git "$destination"
+archive="$(mktemp "${TMPDIR:-/tmp}/instagraph.XXXXXXXX")"
+trap 'rm -f -- "$archive"' EXIT
+curl -fsSL https://github.com/Github11200/instagraph/archive/refs/heads/main.tar.gz -o "$archive"
+mkdir -p -- "$(dirname -- "$destination")"
+mkdir -- "$destination"
+tar -xzf "$archive" --strip-components=1 -C "$destination"
 cd -- "$destination"
+if ! command -v uv >/dev/null 2>&1; then
+  echo "Installing uv inside $destination/.local/bin..."
+  mkdir -p .local/bin
+  curl -fsSL https://astral.sh/uv/install.sh -o "$archive"
+  UV_INSTALL_DIR="$PWD/.local/bin" UV_NO_MODIFY_PATH=1 sh "$archive"
+fi
 echo "Instagraph installed at $destination. Starting the app..."
+rm -f -- "$archive"
+trap - EXIT
 exec ./start.sh
