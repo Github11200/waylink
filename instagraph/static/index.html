@@ -2,113 +2,167 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Instagraph</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g fill='%23529cca'><circle cx='8' cy='9' r='4'/><circle cx='24' cy='8' r='3'/><circle cx='17' cy='23' r='5'/></g><g stroke='%23529cca' stroke-width='1.5'><line x1='8' y1='9' x2='24' y2='8'/><line x1='8' y1='9' x2='17' y2='23'/><line x1='24' y1='8' x2='17' y2='23'/></g></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230a84ff'/><g fill='white'><circle cx='10' cy='11' r='3.2'/><circle cx='22' cy='9.5' r='2.6'/><circle cx='17' cy='22' r='3.8'/></g><g stroke='white' stroke-width='1.6'><line x1='10' y1='11' x2='22' y2='9.5'/><line x1='10' y1='11' x2='17' y2='22'/></g></svg>">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div id="graph"></div>
+  <div id="graph" aria-label="Network map"></div>
 
-  <div id="empty" class="empty">
-    <div class="empty-dots"><span></span><span></span><span></span></div>
-    <p>Paste your Instagram profile link and hit <b>Start crawl</b>.<br>Your followers &amp; following appear first — then click anyone to expand them.</p>
-  </div>
-
-  <aside id="control" class="panel">
-    <header class="brand">
-      <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="8" cy="9" r="4"/><circle cx="24" cy="8" r="3"/><circle cx="17" cy="23" r="5"/></g><g stroke="currentColor" stroke-width="1.5"><line x1="8" y1="9" x2="24" y2="8"/><line x1="8" y1="9" x2="17" y2="23"/><line x1="24" y1="8" x2="17" y2="23"/></g></svg>
-      <span>Instagraph</span>
-      <button id="collapse" class="icon-btn" title="Collapse panel" aria-label="Collapse panel">–</button>
+  <!-- ============================================================ sidebar -->
+  <aside id="sidebar" class="material sheet" aria-label="Directions">
+    <header class="sb-head">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><g fill="currentColor"><circle cx="10" cy="11" r="3.2"/><circle cx="22" cy="9.5" r="2.6"/><circle cx="17" cy="22" r="3.8"/></g><g stroke="currentColor" stroke-width="1.6"><line x1="10" y1="11" x2="22" y2="9.5"/><line x1="10" y1="11" x2="17" y2="22"/></g></svg></span>
+        <span>Instagraph</span>
+      </div>
+      <button id="account-btn" class="chip-btn" title="Account &amp; crawl settings"><span id="account-dot" class="dot"></span><span id="account-name">Not signed in</span></button>
+      <button id="collapse" class="icon-btn" title="Collapse sidebar" aria-label="Collapse sidebar"><svg viewBox="0 0 20 20"><path d="M12.5 5 7.5 10l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </header>
 
-    <div class="panel-body">
-      <div id="session" class="session"></div>
-
-      <form id="crawl-form" autocomplete="off">
-        <input id="url" type="text" placeholder="https://instagram.com/yourname" spellcheck="false" required>
-
-        <details id="settings">
-          <summary>Crawl settings</summary>
-          <div class="grid">
-            <label>Depth
-              <select id="depth">
-                <option value="1" selected>1 · my followers &amp; following, then I click to expand</option>
-                <option value="2">2 · also auto-expand all of them</option>
-                <option value="3">3 · and their connections too</option>
-              </select>
-            </label>
-            <label>Accounts to crawl <input id="max_accounts" type="number" min="1" value="200"></label>
-            <label>Max per list <input id="max_per_list" type="number" min="12" step="100" value="1000"></label>
-            <label>Parallel requests <input id="concurrency" type="number" min="1" max="32" value="4"></label>
-            <label>Delay between requests (ms) <input id="delay_ms" type="number" min="0" step="50" value="300"></label>
-            <div class="checks">
-              <label><input id="include_following" type="checkbox" checked> Following</label>
-              <label><input id="include_followers" type="checkbox" checked> Followers</label>
-              <label title="Don't expand verified accounts (celebrities, brands) — they have huge, unrelated audiences"><input id="skip_verified" type="checkbox" checked> Skip verified</label>
-            </div>
-            <p class="hint">Faster settings get you rate-limited sooner. Instagraph pauses and resumes automatically when that happens.</p>
-          </div>
-        </details>
-
-        <div class="row">
-          <button type="submit" id="start" class="primary">Start crawl</button>
-          <button type="button" id="stop">Stop</button>
-          <button type="button" id="reset" class="ghost" title="Delete the whole graph">Reset</button>
+    <nav class="network-picker" aria-label="Network">
+      <a href="/?network=instagram" data-network="instagram">Instagram</a>
+      <a href="/?network=linkedin" data-network="linkedin">LinkedIn</a>
+    </nav>
+    <form id="directions" class="directions" autocomplete="off">
+      <div class="dir-fields">
+        <div class="dir-rail" aria-hidden="true"><span class="rail-from"></span><span class="rail-dots"></span><span class="rail-to"><svg viewBox="0 0 12 16"><path d="M6 0a6 6 0 0 0-6 6c0 4.2 6 10 6 10s6-5.8 6-10a6 6 0 0 0-6-6Zm0 8.2A2.2 2.2 0 1 1 6 3.8a2.2 2.2 0 0 1 0 4.4Z" fill="currentColor"/></svg></span></div>
+        <label class="dir-field">
+          <span class="vh">From</span>
+          <input id="from" type="text" placeholder="From — your username" spellcheck="false" autocapitalize="off">
+        </label>
+        <div class="dir-sep"></div>
+        <label class="dir-field">
+          <span class="vh">To</span>
+          <input id="to" type="search" placeholder="To — any username" spellcheck="false" autocapitalize="off">
+        </label>
+        <button type="button" id="swap" class="icon-btn swap" title="Swap From and To" aria-label="Swap From and To"><svg viewBox="0 0 20 20"><path d="M6.5 3.5v13m0 0-3-3m3 3 3-3M13.5 16.5v-13m0 0-3 3m3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div id="suggest" class="suggest" role="listbox" hidden></div>
+      <div class="dir-options">
+        <div class="segmented" id="route-mode" role="radiogroup" aria-label="Route type">
+          <span class="seg-thumb"></span>
+          <button type="button" role="radio" data-v="any" aria-checked="true">Any connection</button>
+          <button type="button" role="radio" data-v="mutual" aria-checked="false">Mutuals only</button>
         </div>
-      </form>
+        <button type="submit" id="go" class="btn primary">Go</button>
+      </div>
+    </form>
 
-      <div id="progress" class="progress"><div></div></div>
-      <div id="stats" class="stats"></div>
-      <div id="message" class="message"></div>
-
-      <section class="path-box">
-        <div class="section-title">Shortest path to you</div>
-        <form id="path-form" class="row" autocomplete="off">
-          <input id="path-input" type="text" placeholder="@username" spellcheck="false">
-          <button id="path-btn" type="submit">Find</button>
-        </form>
-        <div id="path-result"></div>
-      </section>
-
-      <details id="logbox">
-        <summary>Activity</summary>
-        <ol id="log"></ol>
-      </details>
+    <div id="stack" class="stack">
+      <section id="view-main" class="view" aria-live="polite"></section>
+      <section id="view-person" class="view offscreen" aria-live="polite"></section>
     </div>
   </aside>
 
-  <div id="toolbar" class="panel">
-    <div class="search">
-      <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="13" y1="13" x2="17.5" y2="17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <input id="search" type="search" placeholder="Find @username" list="usernames" spellcheck="false">
-      <datalist id="usernames"></datalist>
+  <button id="expand-sidebar" class="material icon-btn floating hidden" title="Show sidebar" aria-label="Show sidebar"><svg viewBox="0 0 20 20"><path d="M7.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+  <!-- ============================================================ map controls -->
+  <div id="map-controls" class="map-controls">
+    <div class="material ctl-group">
+      <button id="zoom-in" class="ctl" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button id="zoom-out" class="ctl" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4.5 10h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
-    <label class="slider" title="Hide people connected to fewer than this many others in the graph">
-      Min. links <input id="minDeg" type="range" min="1" max="12" value="2"><output id="minDegVal">2</output>
-    </label>
-    <select id="maxNodes" title="Maximum nodes to draw">
-      <option value="500">500 nodes</option>
-      <option value="1000">1k nodes</option>
-      <option value="2000" selected>2k nodes</option>
-      <option value="4000">4k nodes</option>
-      <option value="8000">8k nodes</option>
-    </select>
-    <select id="colorBy" title="Color nodes by">
-      <option value="depth">Color: degree</option>
-      <option value="cluster">Color: friend groups</option>
-    </select>
-    <label class="chk" title="Only draw follow relationships that go both ways"><input id="mutualOnly" type="checkbox"> Mutuals only</label>
-    <button id="fit" class="icon-btn" title="Fit graph to screen" aria-label="Fit graph">⤢</button>
-    <button id="theme" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">◐</button>
-    <a id="export" class="icon-btn" href="/api/export" download title="Export full graph as JSON" aria-label="Export">⇩</a>
+    <div class="material ctl-group">
+      <button id="locate" class="ctl" title="Center on From" aria-label="Center on From"><svg viewBox="0 0 20 20"><path d="M17 3 3 9.2l6 1.8 1.8 6L17 3Z" fill="currentColor"/></svg></button>
+      <button id="fit" class="ctl" title="Show everything" aria-label="Show everything"><svg viewBox="0 0 20 20"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="layers-btn" class="ctl" title="Map options" aria-label="Map options" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="m10 3 7 3.8-7 3.8-7-3.8L10 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m3 10.2 7 3.8 7-3.8M3 13.6l7 3.8 7-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+    </div>
   </div>
 
-  <aside id="detail" class="panel hidden"></aside>
+  <div id="layers" class="material popover" role="dialog" aria-label="Map options" hidden>
+    <div class="pop-title">Map</div>
+    <div class="pop-row">
+      <span>Color by</span>
+      <div class="segmented small" id="color-by" role="radiogroup">
+        <span class="seg-thumb"></span>
+        <button type="button" role="radio" data-v="depth">Degree</button>
+        <button type="button" role="radio" data-v="cluster">Groups</button>
+      </div>
+    </div>
+    <label class="pop-row col">
+      <span class="row-between"><span>Also show people linked to</span><output id="minDegVal"></output></span>
+      <input id="minDeg" type="range" min="0" max="12" step="1">
+      <span class="pop-hint">Shared connections beyond your direct ones. 0 = off.</span>
+    </label>
+    <label class="pop-row">
+      <span>Max people drawn</span>
+      <select id="maxNodes">
+        <option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option>
+        <option value="4000">4,000</option><option value="8000">8,000</option>
+      </select>
+    </label>
+    <label class="pop-row">
+      <span>Show names</span>
+      <input id="showNames" type="checkbox" class="switch">
+    </label>
+    <label class="pop-row">
+      <span>Mutual lines only</span>
+      <input id="mutualOnly" type="checkbox" class="switch">
+    </label>
+    <div class="pop-row">
+      <span>Appearance</span>
+      <div class="segmented small" id="theme" role="radiogroup">
+        <span class="seg-thumb"></span>
+        <button type="button" role="radio" data-v="auto">Auto</button>
+        <button type="button" role="radio" data-v="light">Light</button>
+        <button type="button" role="radio" data-v="dark">Dark</button>
+      </div>
+    </div>
+    <div class="pop-sep"></div>
+    <a class="pop-link" href="/api/export" download>Export graph as JSON</a>
+  </div>
 
-  <div id="legend" class="panel legend"></div>
+  <!-- ============================================================ legend + status -->
+  <div id="legend" class="material legend" aria-label="Degree of connection"></div>
+  <div id="status" class="material status-pill" role="status" hidden>
+    <span class="spinner" aria-hidden="true"></span>
+    <span id="status-text"></span>
+    <button id="status-stop" class="pill-btn" hidden>Stop</button>
+  </div>
+  <div id="toast" class="material toast" role="alert" hidden></div>
   <div id="counter" class="counter"></div>
-  <div id="toast" class="toast" role="status"></div>
+
+  <!-- ============================================================ settings sheet -->
+  <div id="scrim" class="scrim" hidden></div>
+  <div id="settings" class="material modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <header class="modal-head">
+      <h2 id="settings-title">Account &amp; crawling</h2>
+      <button class="icon-btn" data-close title="Close" aria-label="Close"><svg viewBox="0 0 20 20"><path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="modal-body">
+      <section class="group" id="account-group"></section>
+      <h3 class="group-title">Fetching</h3>
+      <section class="group">
+        <label class="g-row"><span>Following lists</span><input id="include_following" type="checkbox" class="switch" checked></label>
+        <label class="g-row"><span>Followers lists</span><input id="include_followers" type="checkbox" class="switch" checked></label>
+        <label class="g-row"><span>Max people per list</span><input id="max_per_list" type="number" min="12" step="100" value="1000"></label>
+        <label class="g-row"><span>Parallel requests</span><input id="concurrency" type="number" min="1" max="32" value="4"></label>
+        <label class="g-row"><span>Delay between requests</span><span class="with-unit"><input id="delay_ms" type="number" min="0" step="50" value="300"><span>ms</span></span></label>
+      </section>
+      <p class="group-foot">Faster settings get rate-limited sooner. Instagraph pauses and resumes automatically when that happens.</p>
+
+      <h3 class="group-title">Auto-explore</h3>
+      <section class="group">
+        <label class="g-row"><span>Depth from From</span>
+          <select id="depth"><option value="2">2 · expand all direct connections</option><option value="3">3 · and theirs</option></select></label>
+        <label class="g-row"><span>Accounts to expand</span><input id="max_accounts" type="number" min="1" value="100"></label>
+        <label class="g-row"><span>Skip verified accounts</span><input id="skip_verified" type="checkbox" class="switch" checked></label>
+        <div class="g-row"><span class="g-hint">Expands many people automatically, closest first. Normally you'd just click people on the map.</span><button id="auto-start" class="btn">Start</button></div>
+      </section>
+
+      <h3 class="group-title">Data</h3>
+      <section class="group">
+        <div class="g-row"><span id="data-summary" class="g-hint"></span><button id="reset" class="btn destructive">Erase graph…</button></div>
+      </section>
+
+      <details class="activity">
+        <summary>Activity log</summary>
+        <ol id="log"></ol>
+      </details>
+    </div>
+  </div>
 
   <script src="/static/vendor/force-graph.min.js"></script>
   <script src="/static/app.js"></script>

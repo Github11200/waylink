@@ -51,7 +51,6 @@ class Crawler:
         self.log: deque[dict] = deque(maxlen=150)
         self._client: IGClient | None = None
         self._me = ""
-        self._single_lock = asyncio.Lock()
 
     def _log(self, msg: str) -> None:
         self.log.append({"t": time.time(), "msg": msg})
@@ -263,24 +262,40 @@ class Crawler:
         # 'partial' accounts are picked up again once followers lists are allowed again
         return ("partial" if fr_missing else "done"), n_fg, n_fr
 
-    async def crawl_single(self, pk: str) -> None:
-        """Crawl one account right now (used by path search for people outside the graph)."""
-        async with self._single_lock:
-            client = await self.client()
-            row = self.db.get_user(pk)
-            if not row or row["status"] in ("done", "crawling"):
+    async def crawl_many(self, pks: list[str], reason: str = "route search") -> None:
+        """Crawl specific accounts right now, in parallel (used by route search).
+        Accounts already crawled or in progress elsewhere are skipped."""
+        if not pks:
+            return
+        client = await self.client()
+        sem = asyncio.Semaphore(max(1, self.opts.concurrency))
+
+        async def one(pk: str) -> None:
+            row = self.db.claim_pk(pk)
+            if row is None:
                 return
-            self.db.mark(pk, "crawling")
-            self.inflight[pk] = row["username"]
-            try:
-                status, n_fg, n_fr = await self._crawl_one(client, row)
-                self.db.mark(pk, status)
-                self._log(f"@{row['username']} · {n_fg} following · {n_fr} followers (path search)")
-            except NotAllowed as e:
-                self.db.mark(pk, "skipped", str(e))
-                raise
-            except BaseException:
-                self.db.mark(pk, row["status"])
-                raise
-            finally:
-                self.inflight.pop(pk, None)
+            async with sem:
+                self.inflight[pk] = row["username"]
+                try:
+                    status, n_fg, n_fr = await self._crawl_one(client, row)
+                    self.db.mark(pk, status)
+                    self._log(f"@{row['username']} · {n_fg} following · {n_fr} followers ({reason})")
+                except NotAllowed as e:
+                    self.db.mark(pk, "skipped", str(e))
+                    self._log(f"skip @{row['username']}: {e}")
+                except AuthError:
+                    self.db.mark(pk, row["status"])
+                    raise
+                except BaseException as e:
+                    self.db.mark(pk, "error" if isinstance(e, Exception) else row["status"], str(e))
+                    if not isinstance(e, Exception):
+                        raise
+                    self._log(f"error @{row['username']}: {e}")
+                finally:
+                    self.inflight.pop(pk, None)
+
+        results = await asyncio.gather(*(one(pk) for pk in pks), return_exceptions=True)
+        for r in results:
+            if isinstance(r, AuthError):
+                self.sessions.invalidate(str(r))
+                raise r

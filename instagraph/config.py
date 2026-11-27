@@ -40,3 +40,21 @@ def _detect_browser() -> str | None:
 
 
 BROWSER_PATH = _detect_browser()
+
+
+def browser_environment() -> dict[str, str]:
+    """Recover the local desktop environment when started by a stripped-down runner."""
+    env = dict(os.environ)
+    if os.name != "posix" or not hasattr(os, "getuid"):
+        return env
+    runtime = Path(env.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+    if not runtime.is_dir() or runtime.stat().st_uid != os.getuid():
+        return env
+    env.setdefault("XDG_RUNTIME_DIR", str(runtime))
+    if not env.get("WAYLAND_DISPLAY") and not env.get("DISPLAY"):
+        displays = sorted(path for path in runtime.glob("wayland-*") if path.is_socket())
+        if displays:
+            env["WAYLAND_DISPLAY"] = displays[0].name
+    if not env.get("DBUS_SESSION_BUS_ADDRESS") and (runtime / "bus").is_socket():
+        env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={runtime / 'bus'}"
+    return env

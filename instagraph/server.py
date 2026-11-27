@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import asyncio
 import re
+import sqlite3
 import shutil
 import threading
 import webbrowser
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
 
 import httpx
@@ -19,6 +21,7 @@ from .auth import SessionManager
 from .crawler import CrawlOptions, Crawler
 from .db import UNKNOWN_DEPTH, GraphDB
 from .ig_client import DEFAULT_UA, AuthError, IGError, NotAllowed
+from .linkedin import router as linkedin_router
 
 STATIC = Path(__file__).parent / "static"
 
@@ -29,13 +32,21 @@ crawler = Crawler(db, sessions)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    asyncio.create_task(sessions.init())
+    from .linkedin import sessions as linkedin_sessions, crawler as linkedin_crawler
+    initializers = [asyncio.create_task(s.init()) for s in (sessions, linkedin_sessions)]
     yield
     await crawler.stop()
+    for task in initializers:
+        task.cancel()
+    await asyncio.gather(*initializers, return_exceptions=True)
+    await linkedin_crawler.stop()
+    await linkedin_sessions.close()
     await sessions.close()
 
 
 app = FastAPI(title="Instagraph", lifespan=lifespan)
+app.include_router(linkedin_router)
+
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 _USERNAME = re.compile(r"^[A-Za-z0-9._]{1,30}$")
@@ -121,12 +132,112 @@ async def reset():
 
 
 @app.get("/api/graph")
-async def graph(min_degree: int = 2, max_nodes: int = 2000, focus: str = "", extra: str = ""):
-    min_degree = max(1, min_degree)
+async def graph(root: str = "", min_degree: int = 3, max_nodes: int = 2000, focus: str = "", extra: str = ""):
+    min_degree = max(0, min_degree)
     max_nodes = max(10, min(max_nodes, 50000))
+    root_pk = root if root.isdigit() else db.get_meta("seed")
     focus_pk = focus if focus.isdigit() else None
     extra_pks = [x for x in extra.split(",") if x.isdigit()][:200]
-    return await asyncio.to_thread(db.graph, min_degree, max_nodes, focus_pk, extra_pks)
+    return await asyncio.to_thread(db.graph, root_pk, min_degree, max_nodes, focus_pk, extra_pks)
+
+
+def _user_json(row) -> dict:
+    return {
+        "pk": row["pk"], "username": row["username"], "full_name": row["full_name"],
+        "private": row["is_private"], "verified": row["is_verified"], "status": row["status"],
+        "crawled": 1 if row["status"] in ("done", "partial") else 0, "deg": row["deg"],
+    }
+
+
+async def resolve_user(username: str) -> "sqlite3.Row":
+    """Find a user by username, looking them up on Instagram if we haven't seen them yet."""
+    name = parse_username(username)
+    row = db.find_username(name)
+    if row:
+        return row
+    try:
+        client = await crawler.client()
+        prof = await client.profile(name)
+    except NotAllowed:
+        raise HTTPException(404, f"Couldn't find @{name} on Instagram")
+    except AuthError as e:
+        raise HTTPException(401, str(e))
+    except IGError as e:
+        raise HTTPException(502, f"Instagram error: {e}")
+    db.upsert_users([prof], UNKNOWN_DEPTH)
+    return db.get_user(prof["pk"])
+
+
+@app.get("/api/me")
+async def me():
+    """Who the 'From' field should default to."""
+    name = sessions.username or db.get_meta("seed_username")
+    if sessions.user_pk:
+        row = db.get_user(sessions.user_pk)
+        if row and row["username"]:
+            name = row["username"]
+    if name and sessions.client and not sessions.username:
+        sessions.username = name
+    return {"username": name, "pk": sessions.user_pk}
+
+
+class ExploreRequest(BaseModel):
+    username: str
+
+
+@app.post("/api/explore")
+async def explore(req: ExploreRequest):
+    """Center the map on someone: resolve them and, if needed, fetch their followers/following."""
+    row = await resolve_user(req.username)
+    if row["pk"] == sessions.user_pk and not sessions.username:
+        sessions.username = row["username"]
+    if row["pk"] == sessions.user_pk or not db.get_meta("seed"):
+        db.set_meta("seed", row["pk"])
+        db.set_meta("seed_username", row["username"])
+        db.set_depth_min(row["pk"], 0)
+    queued = False
+    if row["status"] not in ("done", "partial", "crawling"):
+        try:
+            queued = await crawler.expand(row["pk"])
+        except RuntimeError as e:
+            raise HTTPException(409, str(e))
+    return {"user": _user_json(db.get_user(row["pk"])), "queued": queued}
+
+
+@app.get("/api/user/{pk}")
+async def user(pk: str):
+    row = db.get_user(pk) if pk.isdigit() else None
+    if not row:
+        raise HTTPException(404, "Unknown user")
+    return _user_json(row)
+
+
+@app.get("/api/connections/{pk}")
+async def connections(pk: str):
+    if not pk.isdigit():
+        raise HTTPException(400)
+    return {"connections": await asyncio.to_thread(db.connections, pk)}
+
+
+class SettingsRequest(BaseModel):
+    model_config = {"extra": "ignore"}
+    max_per_list: int = Field(1000, ge=12, le=200000)
+    concurrency: int = Field(4, ge=1, le=32)
+    delay_ms: int = Field(300, ge=0, le=60000)
+    include_followers: bool = True
+    include_following: bool = True
+    skip_verified: bool = True
+
+
+@app.post("/api/settings")
+async def settings(req: SettingsRequest):
+    """Fetch settings used by click-to-expand and route searches."""
+    if not (req.include_followers or req.include_following):
+        raise HTTPException(400, "Select followers and/or following")
+    crawler.opts = replace(crawler.opts, **req.model_dump())
+    if crawler._client and not crawler.running and not crawler.inflight:
+        crawler._client.configure(req.concurrency, req.delay_ms)
+    return {"ok": True}
 
 
 class ExpandRequest(BaseModel):
@@ -144,53 +255,55 @@ async def expand(req: ExpandRequest):
     return {"ok": True, "queued": queued}
 
 
-class PathRequest(BaseModel):
-    username: str
+class RouteRequest(BaseModel):
+    origin: str
+    destination: str
+    mutual_only: bool = False
+    deepen: bool = False
 
 
-@app.post("/api/path")
-async def find_path(req: PathRequest):
-    name = parse_username(req.username)
-    seed_pk = db.get_meta("seed")
-    if not seed_pk:
-        raise HTTPException(400, "Crawl your own account first")
-    row = db.find_username(name)
-    path = await asyncio.to_thread(db.shortest_path, seed_pk, row["pk"]) if row else None
-    looked_up = False
-    if path is None and (row is None or row["status"] not in ("done", "partial")):
-        # Not connected yet: fetch their lists and look for overlap with what we know.
-        try:
-            client = await crawler.client()
-            if row is None:
-                prof = await client.profile(name)
-                db.upsert_users([prof], UNKNOWN_DEPTH)
-                row = db.get_user(prof["pk"])
-            await crawler.crawl_single(row["pk"])
-            looked_up = True
-        except NotAllowed as e:
-            return {"found": False, "target_pk": row["pk"] if row else None,
-                    "message": f"Couldn't read @{name}'s lists ({e}). If they're private, you need to follow them."}
-        except AuthError as e:
-            raise HTTPException(401, str(e))
-        except IGError as e:
-            raise HTTPException(502, f"Instagram error: {e}")
-        path = await asyncio.to_thread(db.shortest_path, seed_pk, row["pk"])
-    if path is None:
-        total = db.counts()["users"]
-        return {"found": False, "target_pk": row["pk"] if row else None,
-                "message": f"No connection between you and @{name} among the {total:,} people found so far. "
-                           "Expand people you think might know them, then try again."}
-    users = db.users_by_pk([s["pk"] for s in path])
-    for i, s in enumerate(path):
-        db.set_depth_min(s["pk"], i)
-    return {
-        "found": True,
-        "looked_up": looked_up,
-        "hops": len(path) - 1,
-        "target_pk": path[-1]["pk"],
-        "path": [{"pk": s["pk"], "rel": s["rel"], "username": users[s["pk"]]["username"],
-                  "full_name": users[s["pk"]]["full_name"]} for s in path],
-    }
+@app.post("/api/route")
+async def route(req: RouteRequest):
+    src = await resolve_user(req.origin)
+    dst = await resolve_user(req.destination)
+    if src["pk"] == dst["pk"]:
+        raise HTTPException(400, "From and To are the same person")
+
+    async def search():
+        return await asyncio.to_thread(db.routes, src["pk"], dst["pk"], req.mutual_only, 3)
+
+    fetched: list[str] = []
+    try:
+        routes = await search()
+        if not routes:
+            # make sure both ends have their own lists loaded, then look again
+            ends = [r["pk"] for r in (src, dst) if db.get_user(r["pk"])["status"] not in ("done", "partial")]
+            if ends:
+                await crawler.crawl_many(ends, "route search")
+                fetched += ends
+                routes = await search()
+        if not routes and req.deepen:
+            cands = await asyncio.to_thread(db.frontier, [src["pk"], dst["pk"]], 4)
+            await crawler.crawl_many(cands, "searching deeper")
+            fetched += cands
+            routes = await search()
+    except AuthError as e:
+        raise HTTPException(401, str(e))
+    except IGError as e:
+        raise HTTPException(502, f"Instagram error: {e}")
+
+    base = {"origin": _user_json(db.get_user(src["pk"])), "destination": _user_json(db.get_user(dst["pk"])),
+            "fetched": len(fetched)}
+    if not routes:
+        dst_row = db.get_user(dst["pk"])
+        hint = ""
+        if dst_row["status"] == "skipped":
+            hint = f" @{dst_row['username']} is private, so their lists can't be read — a route has to reach them through someone else's list."
+        more = await asyncio.to_thread(db.frontier, [src["pk"], dst["pk"]], 1)
+        return {**base, "found": False, "can_deepen": bool(more),
+                "message": f"No route yet between @{src['username']} and @{dst['username']} "
+                           f"among the {db.counts()['users']:,} people found so far.{hint}"}
+    return {**base, "found": True, "routes": routes}
 
 
 @app.get("/api/export")
