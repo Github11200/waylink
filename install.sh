@@ -8,15 +8,15 @@ for command in curl tar; do
   fi
 done
 
-destination="${INSTAGRAPH_INSTALL_DIR:-$HOME/instagraph}"
+destination="${WAYLINK_INSTALL_DIR:-${INSTAGRAPH_INSTALL_DIR:-$HOME/waylink}}"
 if [ -e "$destination" ]; then
-  echo "Error: $destination already exists. Choose another path with INSTAGRAPH_INSTALL_DIR." >&2
+  echo "Error: $destination already exists. Choose another path with WAYLINK_INSTALL_DIR." >&2
   exit 1
 fi
 
-archive="$(mktemp "${TMPDIR:-/tmp}/instagraph.XXXXXXXX")"
+archive="$(mktemp "${TMPDIR:-/tmp}/waylink.XXXXXXXX")"
 trap 'rm -f -- "$archive"' EXIT
-curl -fsSL https://github.com/Github11200/instagraph/archive/refs/heads/main.tar.gz -o "$archive"
+curl -fsSL https://github.com/Github11200/waylink/archive/refs/heads/main.tar.gz -o "$archive"
 mkdir -p -- "$(dirname -- "$destination")"
 mkdir -- "$destination"
 tar -xzf "$archive" --strip-components=1 -C "$destination"
@@ -27,7 +27,7 @@ if ! command -v uv >/dev/null 2>&1; then
   curl -fsSL https://astral.sh/uv/install.sh -o "$archive"
   UV_INSTALL_DIR="$PWD/.local/bin" UV_NO_MODIFY_PATH=1 sh "$archive"
 fi
-echo "Instagraph installed at $destination. Starting the app..."
+echo "Waylink installed at $destination. Starting the app..."
 rm -f -- "$archive"
 trap - EXIT
 exec ./start.sh

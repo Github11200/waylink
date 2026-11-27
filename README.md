@@ -1,6 +1,6 @@
-# Instagraph
+# Waylink
 
-Map your Instagram network. Paste a link to your profile. Instagraph fetches your followers and following, then theirs, and so on. It draws everyone as a live, interactive 2D graph, like the Notion or Obsidian graph view.
+Map your Instagram network. Paste a link to your profile. Waylink fetches your followers and following, then theirs, and so on. It draws everyone as a live, interactive 2D graph, like the Notion or Obsidian graph view.
 
 Everything runs on your machine. The crawled graph is saved in `data/graph.db` (SQLite), and your login session is saved in `data/session.json`.
 
@@ -9,18 +9,18 @@ Everything runs on your machine. The crawled graph is saved in `data/graph.db` (
 On macOS or Linux, open a terminal and run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Github11200/instagraph/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Github11200/waylink/main/install.sh | bash
 ```
 
-This downloads the project into `~/instagraph` and starts it locally. Git and uv do not need to be installed; if uv is missing, the installer places it inside the project directory using the official uv installer. The command needs curl, tar, an internet connection, and a compatible desktop browser. It will not overwrite an existing directory. To choose a different location, run `curl -fsSL https://raw.githubusercontent.com/Github11200/instagraph/main/install.sh | INSTAGRAPH_INSTALL_DIR="$HOME/my-instagraph" bash`. To start it again later, run `~/instagraph/start.sh` (or use your chosen directory). Review the installer at the URL above before running it.
+This downloads the project into `~/waylink` and starts it locally. Git and uv do not need to be installed; if uv is missing, the installer places it inside the project directory using the official uv installer. The command needs curl, tar, an internet connection, and a compatible desktop browser. It will not overwrite an existing directory. To choose a different location, run `curl -fsSL https://raw.githubusercontent.com/Github11200/waylink/main/install.sh | WAYLINK_INSTALL_DIR="$HOME/my-instagraph" bash`. To start it again later, run `~/waylink/start.sh` (or use your chosen directory). Review the installer at the URL above before running it.
 
 On Windows, run this in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/Github11200/instagraph/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/Github11200/waylink/main/install.ps1 | iex
 ```
 
-It downloads Instagraph to `~/instagraph` and installs uv there if needed. Review `install.ps1` before running it. To run Instagraph again, use `powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME/instagraph/start.ps1"`. The Windows setup has not yet been verified on a Windows machine.
+It downloads Waylink to `~/waylink` and installs uv there if needed. Review `install.ps1` before running it. To run Waylink again, use `powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME/waylink/start.ps1"`. The Windows setup has not yet been verified on a Windows machine.
 
 Run `./start.sh` to install dependencies as needed and start the app. This requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
@@ -29,10 +29,10 @@ Or run the commands manually:
 ```bash
 uv sync
 cp .env.example .env      # optional: add IG_USERNAME / IG_PASSWORD or IG_SESSIONID
-uv run instagraph         # opens http://127.0.0.1:8765
+uv run waylink            # opens http://127.0.0.1:8765
 ```
 
-1. Click **Log in**, or just start a crawl and Instagraph logs in when it needs to.
+1. Click **Log in**, or just start a crawl and Waylink logs in when it needs to.
    - With `IG_USERNAME`/`IG_PASSWORD` in `.env`, a browser window opens and fills in your details. If Instagram asks for 2FA or a "was this you?" check, finish it in that window.
    - With `IG_SESSIONID` in `.env`, no browser is needed. To get the value: in a browser where you're logged in, open DevTools → Application → Cookies → `instagram.com` and copy the `sessionid` value.
    - With neither set, the window opens and you log in by hand.
@@ -44,7 +44,7 @@ The login window uses your installed Chromium, Chrome or Brave. If none is found
 
 ## How it's fast
 
-Instagraph doesn't click the Followers button and scroll the popup. It calls the same JSON endpoints that the popup uses. Each request returns about 100 accounts, and requests run in parallel over HTTP/2 using your logged-in session. Crawl order is breadth-first: accounts closest to you go first. Among those, accounts already linked to the most people in the graph go first, so the interesting overlaps show up early.
+Waylink doesn't click the Followers button and scroll the popup. It calls the same JSON endpoints that the popup uses. Each request returns about 100 accounts, and requests run in parallel over HTTP/2 using your logged-in session. Crawl order is breadth-first: accounts closest to you go first. Among those, accounts already linked to the most people in the graph go first, so the interesting overlaps show up early.
 
 ### Fetch settings (Account & crawling)
 
@@ -59,7 +59,7 @@ Private accounts you don't follow are skipped, because Instagram doesn't let you
 
 ### ⚠️ Rate limits
 
-Instagram limits how many follower-list requests one account can make. If you push the settings too hard, you'll see **"Rate limited… pausing N min"**. Instagraph then waits, doubling the wait each time up to 30 minutes, and resumes on its own. Hammering past that can get your account temporarily restricted or sent to a security checkpoint.
+Instagram limits how many follower-list requests one account can make. If you push the settings too hard, you'll see **"Rate limited… pausing N min"**. Waylink then waits, doubling the wait each time up to 30 minutes, and resumes on its own. Hammering past that can get your account temporarily restricted or sent to a security checkpoint.
 
 Automated scraping is against Instagram's Terms of Use, so use this on your own account at your own risk. For a few hundred accounts, the defaults are a reasonable balance. If you hit limits often, lower **Parallel requests** or raise the delay.
 

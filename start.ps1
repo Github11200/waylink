@@ -2,8 +2,8 @@ $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
 $localUv = Join-Path $PSScriptRoot ".local\bin\uv.exe"
 if (Test-Path -LiteralPath $localUv) {
-    & $localUv run instagraph
+    & $localUv run waylink
 } else {
-    & uv run instagraph
+    & uv run waylink
 }
 exit $LASTEXITCODE

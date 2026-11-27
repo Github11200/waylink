@@ -3,7 +3,7 @@
     <div class="intro">
       <p class="eyebrow"><span></span> A clearer view of your network</p>
       <h2 id="features-heading">People are connected.<br /><em>See how.</em></h2>
-      <p class="intro-copy">Instagraph turns the connections you can access on Instagram and LinkedIn into a map you can explore, one person at a time.</p>
+      <p class="intro-copy">Waylink turns the connections you can access on Instagram and LinkedIn into a map you can explore, one person at a time.</p>
     </div>
 
     <div class="story">
@@ -41,7 +41,7 @@
       <article>
         <p class="index">03 / KEEP IT LOCAL</p>
         <h3>Your map, on your machine.</h3>
-        <p>Instagraph runs locally and saves your graph and login sessions on your computer. Instagram and LinkedIn data are kept separate.</p>
+        <p>Waylink runs locally and saves your graph and login sessions on your computer. Instagram and LinkedIn data are kept separate.</p>
       </article>
       <article>
         <p class="index">04 / EXPLORE AT YOUR PACE</p>

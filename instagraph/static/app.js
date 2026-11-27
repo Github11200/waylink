@@ -1057,7 +1057,7 @@
   async function pollStatus() {
     let s;
     try { s = await api("/api/status"); }
-    catch { renderStatus({ error: "Can’t reach the Instagraph server — is it still running?", phase: "error", inflight: [], expanding: [] }); return; }
+    catch { renderStatus({ error: "Can’t reach the Waylink server — is it still running?", phase: "error", inflight: [], expanding: [] }); return; }
     S.status = s;
     const ses = s.session;
     const wasLoggedIn = S.loggedIn;
@@ -1166,7 +1166,7 @@
 
   for (const a of $$("[data-network]")) a.setAttribute("aria-current", a.dataset.network === (LINKEDIN ? "linkedin" : "instagram") ? "page" : "false");
   if (LINKEDIN) {
-    document.title = "Instagraph · LinkedIn";
+    document.title = "Waylink · LinkedIn";
     $("#from").placeholder = "From — LinkedIn profile";
     $("#to").placeholder = "To — LinkedIn profile";
     $("#settings-title").textContent = "LinkedIn account";

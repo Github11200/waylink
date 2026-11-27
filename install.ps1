@@ -1,17 +1,17 @@
 $ErrorActionPreference = "Stop"
 
-$destination = if ($env:INSTAGRAPH_INSTALL_DIR) { $env:INSTAGRAPH_INSTALL_DIR } else { Join-Path $HOME "instagraph" }
+$destination = if ($env:WAYLINK_INSTALL_DIR) { $env:WAYLINK_INSTALL_DIR } elseif ($env:INSTAGRAPH_INSTALL_DIR) { $env:INSTAGRAPH_INSTALL_DIR } else { Join-Path $HOME "waylink" }
 if (Test-Path -LiteralPath $destination) {
-    throw "$destination already exists. Set INSTAGRAPH_INSTALL_DIR to choose another location."
+    throw "$destination already exists. Set WAYLINK_INSTALL_DIR to choose another location."
 }
 
-$temporary = Join-Path ([System.IO.Path]::GetTempPath()) ("instagraph-" + [guid]::NewGuid())
+$temporary = Join-Path ([System.IO.Path]::GetTempPath()) ("waylink-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $temporary | Out-Null
 try {
-    $archive = Join-Path $temporary "instagraph.zip"
-    Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/Github11200/instagraph/archive/refs/heads/main.zip" -OutFile $archive
+    $archive = Join-Path $temporary "waylink.zip"
+    Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/Github11200/waylink/archive/refs/heads/main.zip" -OutFile $archive
     Expand-Archive -LiteralPath $archive -DestinationPath $temporary
-    $source = Join-Path $temporary "instagraph-main"
+    $source = Join-Path $temporary "waylink-main"
     $parent = Split-Path -Parent ([System.IO.Path]::GetFullPath($destination))
     New-Item -ItemType Directory -Force -Path $parent | Out-Null
     Move-Item -LiteralPath $source -Destination $destination
@@ -27,7 +27,7 @@ try {
             throw "uv installation failed."
         }
     }
-    Write-Host "Instagraph installed at $destination. Starting the app..."
+    Write-Host "Waylink installed at $destination. Starting the app..."
 } finally {
     Remove-Item -LiteralPath $temporary -Recurse -Force -ErrorAction SilentlyContinue
 }

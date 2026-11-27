@@ -44,7 +44,7 @@ async def lifespan(_app: FastAPI):
     await sessions.close()
 
 
-app = FastAPI(title="Instagraph", lifespan=lifespan)
+app = FastAPI(title="Waylink", lifespan=lifespan)
 app.include_router(linkedin_router)
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -341,7 +341,7 @@ def main() -> None:
     import uvicorn
 
     url = f"http://{config.HOST}:{config.PORT}"
-    print(f"\n  Instagraph running at {url}\n")
+    print(f"\n  Waylink running at {url}\n")
     if config.OPEN_BROWSER:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     uvicorn.run(app, host=config.HOST, port=config.PORT, log_level="warning")

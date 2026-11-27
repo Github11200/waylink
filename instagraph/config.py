@@ -12,7 +12,7 @@ def _env(name: str, default: str = "") -> str:
     return (os.getenv(name) or default).strip()
 
 
-DATA_DIR = Path(_env("INSTAGRAPH_DATA", str(ROOT / "data")))
+DATA_DIR = Path(_env("WAYLINK_DATA", _env("INSTAGRAPH_DATA", str(ROOT / "data"))))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "graph.db"
 SESSION_PATH = DATA_DIR / "session.json"
