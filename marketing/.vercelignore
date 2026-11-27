@@ -1,0 +1,6 @@
+.env*
+.vercel
+.svelte-kit
+node_modules
+.taste-skill
+.vscode

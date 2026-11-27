@@ -36,6 +36,14 @@ def _detect_browser() -> str | None:
         path = shutil.which(name)
         if path:
             return path
+    if os.name == "nt":
+        for root in (os.getenv("PROGRAMFILES"), os.getenv("PROGRAMFILES(X86)"), os.getenv("LOCALAPPDATA")):
+            if root:
+                for browser in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe",
+                                "BraveSoftware/Brave-Browser/Application/brave.exe"):
+                    path = Path(root) / browser
+                    if path.is_file():
+                        return str(path)
     return None
 
 

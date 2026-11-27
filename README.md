@@ -12,7 +12,15 @@ On macOS or Linux, open a terminal and run:
 curl -fsSL https://raw.githubusercontent.com/Github11200/instagraph/main/install.sh | bash
 ```
 
-This downloads the project into `~/instagraph` and starts it locally. Git and uv do not need to be installed; if uv is missing, the installer places it inside the project directory using the official uv installer. The command needs curl, tar, an internet connection, and a compatible desktop browser. It will not overwrite an existing directory. To choose a different location, run `curl -fsSL https://raw.githubusercontent.com/Github11200/instagraph/main/install.sh | INSTAGRAPH_INSTALL_DIR="$HOME/my-instagraph" bash`. To start it again later, run `~/instagraph/start.sh` (or use your chosen directory). Review the installer at the URL above before running it. Windows users can use the manual instructions below in a suitable Python environment.
+This downloads the project into `~/instagraph` and starts it locally. Git and uv do not need to be installed; if uv is missing, the installer places it inside the project directory using the official uv installer. The command needs curl, tar, an internet connection, and a compatible desktop browser. It will not overwrite an existing directory. To choose a different location, run `curl -fsSL https://raw.githubusercontent.com/Github11200/instagraph/main/install.sh | INSTAGRAPH_INSTALL_DIR="$HOME/my-instagraph" bash`. To start it again later, run `~/instagraph/start.sh` (or use your chosen directory). Review the installer at the URL above before running it.
+
+On Windows, run this in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/Github11200/instagraph/main/install.ps1 | iex
+```
+
+It downloads Instagraph to `~/instagraph` and installs uv there if needed. Review `install.ps1` before running it. To run Instagraph again, use `powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME/instagraph/start.ps1"`. The Windows setup has not yet been verified on a Windows machine.
 
 Run `./start.sh` to install dependencies as needed and start the app. This requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
