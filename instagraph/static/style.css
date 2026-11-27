@@ -428,7 +428,7 @@ body.sb-collapsed .counter { left: 16px; }
   .popover { right: 60px; width: min(290px, calc(100vw - 80px)); }
 }
 
-.network-picker { display:flex; gap:.25rem; margin:0 16px 8px; padding:3px; background:var(--fill); border-radius:10px; }
+.network-picker { display:flex; gap:.25rem; margin:8px 16px 8px; padding:3px; background:var(--fill); border-radius:10px; }
 .network-picker a { flex:1; text-align:center; padding:8px 12px; border-radius:8px; color:var(--label-2); text-decoration:none; font-size:.8125rem; font-weight:600; }
 .network-picker a[aria-current="page"] { background:var(--bg); color:var(--label); box-shadow:0 1px 4px #0002; }
 .network-picker a:active { transform:scale(.97); }
