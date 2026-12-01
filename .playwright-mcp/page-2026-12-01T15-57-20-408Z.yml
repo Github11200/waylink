@@ -1,0 +1,47 @@
+- generic [active] [ref=e1]:
+  - generic "Network map" [ref=e2]
+  - complementary "Directions" [ref=e5]:
+    - generic [ref=e6]:
+      - generic [ref=e7]: Waylink
+      - button "@jinay-patel-6369002b4" [ref=e18] [cursor=pointer]
+      - button "Collapse sidebar" [ref=e21] [cursor=pointer]
+    - navigation "Network" [ref=e24]:
+      - link "LinkedIn" [ref=e25] [cursor=pointer]:
+        - /url: /?network=linkedin
+      - link "Instagram" [ref=e26] [cursor=pointer]:
+        - /url: /?network=instagram
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e35]:
+          - generic [ref=e36]: From
+          - textbox "From" [ref=e37]:
+            - /placeholder: From — LinkedIn profile
+            - text: jinay-patel-6369002b4
+        - generic [ref=e39]:
+          - generic [ref=e40]: To
+          - searchbox "To" [ref=e41]
+        - button "Swap From and To" [ref=e42] [cursor=pointer]
+      - generic [ref=e45]:
+        - radiogroup "Route type" [ref=e46]:
+          - radio "Any connection" [checked] [ref=e48] [cursor=pointer]
+          - radio "Mutuals only" [ref=e49] [cursor=pointer]
+        - button "Go" [ref=e50] [cursor=pointer]
+    - generic [ref=e52]:
+      - generic [ref=e53]:
+        - generic [ref=e54]: J
+        - generic [ref=e55]:
+          - generic [ref=e56]: Jinay Patel
+          - generic [ref=e57]:
+            - link "@jinay-patel-6369002b4" [ref=e58] [cursor=pointer]:
+              - /url: https://www.linkedin.com/in/jinay-patel-6369002b4/
+            - text: · You
+      - heading "Connections" [level=3] [ref=e60]
+      - searchbox "Filter" [ref=e65]
+  - generic [ref=e69]:
+    - generic [ref=e70]:
+      - button "Zoom in" [ref=e71] [cursor=pointer]
+      - button "Zoom out" [ref=e74] [cursor=pointer]
+    - generic [ref=e76]:
+      - button "Center on From" [ref=e77] [cursor=pointer]
+      - button "Show everything" [ref=e80] [cursor=pointer]
+      - button "Map options" [ref=e83] [cursor=pointer]

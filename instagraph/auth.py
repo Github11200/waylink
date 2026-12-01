@@ -110,10 +110,14 @@ async def browser_login(username: str, password: str, status: Callable[[str], No
                 if not browser.is_connected() or page.is_closed():
                     raise RuntimeError("Login window was closed before login finished")
                 cookies = {c["name"]: c["value"] for c in await ctx.cookies(origin)}
-                challenge = linkedin and any(part in urlparse(page.url).path
-                                              for part in ("/login", "/checkpoint", "/authwall"))
+                pending_paths = ("/login", "/checkpoint", "/authwall") if linkedin else (
+                    "/accounts/", "/challenge", "/checkpoint", "/two_factor",
+                )
+                challenge = any(part in urlparse(page.url).path for part in pending_paths)
                 if all(cookies.get(k) for k in required) and not challenge:
                     break
+                if not linkedin and challenge and all(cookies.get(k) for k in required):
+                    status("Finish Instagram's prompts (Save info or Not now) and any security checks in the login window")
                 await asyncio.sleep(1)
             else:
                 raise RuntimeError("Timed out waiting for login (5 minutes)")
@@ -132,7 +136,7 @@ async def browser_login(username: str, password: str, status: Callable[[str], No
 
 class SessionManager:
     def __init__(self, *, network="Instagram", client_factory=IGClient, path=None,
-                 username=None, password=None, required=("sessionid",), strict=False) -> None:
+                  username=None, password=None, required=("sessionid",), strict=True) -> None:
         self.network = network
         self.client_factory = client_factory
         self.path = path or config.SESSION_PATH

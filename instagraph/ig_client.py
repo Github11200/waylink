@@ -245,7 +245,22 @@ class IGClient:
             if r.status_code == 404:
                 raise NotAllowed("Instagram endpoint or user not found (HTTP 404)")
             if r.status_code == 200:
-                raise AuthError("Instagram returned a web page instead of data — session probably expired")
+                # Report only fixed labels, never HTML, URLs, cookies or headers
+                # that could contain account data. HTML alone does not prove expiry.
+                body = r.text
+                login_form = bool(re.search(r'<input\b[^>]*\btype\s*=\s*["\']password["\']', body, re.I))
+                security_check = bool(re.search(r'<form\b[^>]*\baction\s*=\s*["\'][^"\']*/(?:challenge|checkpoint)(?:/|["\'])', body, re.I))
+                error = AuthError if login_form or security_check else IGError
+                raise error(
+                    "Instagram returned a web page instead of API data "
+                    f"(HTTP 200; login form: {'yes' if login_form else 'no'}; "
+                    f"security form: {'yes' if security_check else 'no'}; "
+                    f"response size: {len(r.content)} bytes). "
+                    + ("Complete Instagram's login or security check, then log in again."
+                       if login_form or security_check else
+                       "Instagram did not serve this API request. Your saved session has been kept; "
+                       "try again later.")
+                )
             if r.status_code in (401, 403):
                 raise AuthError(f"HTTP {r.status_code} — session rejected")
             raise NotAllowed(f"HTTP {r.status_code}")
@@ -271,10 +286,14 @@ class IGClient:
 
     # ------------------------------------------------------------ endpoints
     async def verify(self) -> None:
-        """Cheap check that the session works: fetch one page of our own following list."""
+        """Verify account identity independently of access to follower lists."""
         if not self.user_id:
             raise AuthError("Session cookie has no user id")
-        await self._get(f"/api/v1/friendships/{self.user_id}/following/", {"count": 1})
+        data = await self._get("/api/v1/accounts/current_user/", {"edit": "true"})
+        user = data.get("user")
+        if not isinstance(user, dict) or str(user.get("pk") or user.get("id")) != self.user_id:
+            raise IGError("Instagram did not confirm the signed-in account. Try again later; your saved session has been kept.")
+        self.username = user.get("username")
 
     async def profile(self, username: str) -> dict:
         """Resolve a username to its user id.

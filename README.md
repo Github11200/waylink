@@ -12,7 +12,7 @@ On macOS or Linux, open a terminal and run:
 curl -fsSL https://raw.githubusercontent.com/Github11200/waylink/main/install.sh | bash
 ```
 
-This downloads the project into `~/waylink` and starts it locally. Git and uv do not need to be installed; if uv is missing, the installer places it inside the project directory using the official uv installer. The command needs curl, tar, an internet connection, and a compatible desktop browser. It will not overwrite an existing directory. To choose a different location, run `curl -fsSL https://raw.githubusercontent.com/Github11200/waylink/main/install.sh | WAYLINK_INSTALL_DIR="$HOME/my-instagraph" bash`. To start it again later, run `~/waylink/start.sh` (or use your chosen directory). Review the installer at the URL above before running it.
+This downloads the project into `~/waylink` and installs the `waylink` command in `~/.local/bin`. Type `waylink` to start the app locally. Make sure `~/.local/bin` is on your PATH; if it isn't, add `export PATH="$HOME/.local/bin:$PATH"` to your shell configuration and open a new terminal. Git and uv do not need to be installed; if uv is missing, the installer places it inside the project directory using the official uv installer. The command needs curl, tar, an internet connection, and a compatible desktop browser. It will not overwrite an existing directory or command. To choose a different location, run `curl -fsSL https://raw.githubusercontent.com/Github11200/waylink/main/install.sh | WAYLINK_INSTALL_DIR="$HOME/my-waylink" bash`. Review the installer at the URL above before running it.
 
 On Windows, run this in PowerShell:
 

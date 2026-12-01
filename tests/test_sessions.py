@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from instagraph import auth
-from instagraph.ig_client import AuthError
+from instagraph.ig_client import AuthError, IGClient
 
 
 class SessionsTests(unittest.IsolatedAsyncioTestCase):
@@ -88,6 +88,40 @@ class SessionsTests(unittest.IsolatedAsyncioTestCase):
 
 
 class BrowserLoginTests(unittest.IsolatedAsyncioTestCase):
+    async def test_instagram_waits_for_remember_account_and_security_screens(self):
+        for pending in ('/accounts/onetap/', '/accounts/login/', '/challenge/', '/checkpoint/'):
+            with self.subTest(pending=pending):
+                page = MagicMock()
+                page.goto = AsyncMock()
+                page.is_closed.return_value = False
+                page.url = 'https://www.instagram.com' + pending
+                page.evaluate = AsyncMock(return_value='agent')
+                context = MagicMock()
+                context.new_page = AsyncMock(return_value=page)
+                context.cookies = AsyncMock(return_value=[
+                    {'name': 'sessionid', 'value': 'test'},
+                    {'name': 'ds_user_id', 'value': '1'},
+                ])
+                browser = MagicMock()
+                browser.new_context = AsyncMock(return_value=context)
+                browser.close = AsyncMock()
+                browser.is_connected.return_value = True
+                playwright = MagicMock()
+                playwright.chromium.launch = AsyncMock(return_value=browser)
+                manager = MagicMock()
+                manager.__aenter__ = AsyncMock(return_value=playwright)
+                manager.__aexit__ = AsyncMock(return_value=False)
+                waits = []
+
+                async def advance(seconds):
+                    waits.append(seconds)
+                    page.url = 'https://www.instagram.com/'
+
+                with patch('playwright.async_api.async_playwright', return_value=manager), patch.object(auth, '_dismiss_cookie_banner', new=AsyncMock()), patch.object(auth.asyncio, 'sleep', side_effect=advance):
+                    await auth.browser_login('', '', lambda _: None)
+                self.assertIn(1, waits, 'Cookies must not close a pending login screen')
+                browser.close.assert_awaited_once()
+
     async def test_both_networks_use_same_browser_flow(self):
         for network, cookies, field in (
             ('LinkedIn', {'li_at':'x', 'JSESSIONID':'"ajax:y"'}, 'session_key'),
@@ -162,6 +196,26 @@ class BrowserLoginTests(unittest.IsolatedAsyncioTestCase):
 
 
 class InstagramCompatibilityTests(unittest.IsolatedAsyncioTestCase):
+    async def test_html_api_failure_preserves_saved_session_without_activating(self):
+        import httpx
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'instagram.json'
+            session = {'cookies': {'sessionid': '123:test'}, 'user_agent': 'test'}
+            auth.save_session(session, path)
+            client = IGClient(session['cookies'])
+            await client.http.aclose()
+            client.http = httpx.AsyncClient(transport=httpx.MockTransport(
+                lambda request: httpx.Response(200, text='<html>generic page</html>')
+            ), base_url='https://www.instagram.com')
+            manager = auth.SessionManager(client_factory=lambda *args: client, path=path)
+            with patch.object(auth.config, 'IG_SESSIONID', ''):
+                await manager.init()
+            self.assertFalse(manager.info()['logged_in'])
+            self.assertEqual(json.loads(path.read_text()), session)
+            self.assertIn('saved session has been kept', manager.error)
+            self.assertTrue(client.http.is_closed)
+
     async def test_default_manager_uses_instagram_environment_session(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'instagram.json'

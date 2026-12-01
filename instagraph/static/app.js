@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const LINKEDIN = new URLSearchParams(location.search).get("network") === "linkedin";
+  const LINKEDIN = new URLSearchParams(location.search).get("network") !== "instagram";
   const API = LINKEDIN ? "/api/linkedin" : "/api";
   const profileURL = (name) => LINKEDIN ? `https://www.linkedin.com/in/${encodeURIComponent(name)}/` : `https://www.instagram.com/${encodeURIComponent(name)}/`;
   // ================================================================= utils

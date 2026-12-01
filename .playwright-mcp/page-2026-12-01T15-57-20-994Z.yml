@@ -1,0 +1,39 @@
+- generic [active] [ref=f1e1]:
+  - generic "Network map" [ref=f1e2]
+  - complementary "Directions" [ref=f1e5]:
+    - generic [ref=f1e6]:
+      - generic [ref=f1e7]: Waylink
+      - button "Sign in" [ref=f1e18] [cursor=pointer]
+      - button "Collapse sidebar" [ref=f1e21] [cursor=pointer]
+    - navigation "Network" [ref=f1e24]:
+      - link "LinkedIn" [ref=f1e25] [cursor=pointer]:
+        - /url: /?network=linkedin
+      - link "Instagram" [ref=f1e26] [cursor=pointer]:
+        - /url: /?network=instagram
+    - generic [ref=f1e27]:
+      - generic [ref=f1e28]:
+        - generic [ref=f1e35]:
+          - generic [ref=f1e36]: From
+          - textbox "From" [ref=f1e37]:
+            - /placeholder: From — your username
+        - generic [ref=f1e39]:
+          - generic [ref=f1e40]: To
+          - searchbox "To" [ref=f1e41]
+        - button "Swap From and To" [ref=f1e42] [cursor=pointer]
+      - generic [ref=f1e45]:
+        - radiogroup "Route type" [ref=f1e46]:
+          - radio "Any connection" [checked] [ref=f1e48] [cursor=pointer]
+          - radio "Mutuals only" [ref=f1e49] [cursor=pointer]
+        - button "Go" [ref=f1e50] [cursor=pointer]
+    - generic [ref=f1e53]:
+      - heading "Sign in to Instagram" [level=4] [ref=f1e58]
+      - paragraph [ref=f1e59]: Sign in in the browser window to load your follower lists. Everything stays on this computer.
+      - button "Sign In" [ref=f1e60] [cursor=pointer]
+  - generic [ref=f1e61]:
+    - generic [ref=f1e62]:
+      - button "Zoom in" [ref=f1e63] [cursor=pointer]
+      - button "Zoom out" [ref=f1e66] [cursor=pointer]
+    - generic [ref=f1e68]:
+      - button "Center on From" [ref=f1e69] [cursor=pointer]
+      - button "Show everything" [ref=f1e72] [cursor=pointer]
+      - button "Map options" [ref=f1e75] [cursor=pointer]

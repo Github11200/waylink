@@ -1,0 +1,70 @@
+- generic [ref=f5e2]:
+  - link "Skip to content" [ref=f5e3] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f5e4]:
+    - link "Instagraph home" [ref=f5e5] [cursor=pointer]:
+      - /url: "#top"
+      - text: instagraph
+    - navigation "Main navigation" [ref=f5e11]:
+      - link "How it works" [ref=f5e12] [cursor=pointer]:
+        - /url: "#how-it-works"
+      - link "GitHub" [ref=f5e13] [cursor=pointer]:
+        - /url: https://github.com/Github11200/instagraph
+    - link "Get Instagraph" [ref=f5e17] [cursor=pointer]:
+      - /url: "#get-started"
+  - main [ref=f5e18]:
+    - generic [ref=f5e20]:
+      - paragraph [ref=f5e21]: A NEW PERSPECTIVE ON YOUR NETWORK
+      - heading "A map of the people you know." [level=1] [ref=f5e22]: A map of thepeople you know.
+      - paragraph [ref=f5e23]: Explore the connections between people on Instagram and LinkedIn, all in one interactive map.
+      - generic [ref=f5e24]:
+        - button "Copied command" [active] [ref=f5e25] [cursor=pointer]
+        - link "See how it works" [ref=f5e26] [cursor=pointer]:
+          - /url: "#how-it-works"
+          - text: See how it works ↓
+      - paragraph [ref=f5e27]: For macOS and Linux · Requires Git and uv
+      - generic "Instagraph app demonstration with fictional data" [ref=f5e28]:
+        - generic [ref=f5e29]:
+          - generic [ref=f5e34]: Instagraph
+          - generic [ref=f5e35]: DEMO
+        - generic "Video of the Instagraph app with fictional graph data" [ref=f5e36]: Your browser does not support video.
+      - paragraph [ref=f5e37]: A look at the app with fictional network data.
+    - generic [ref=f5e39]:
+      - generic [ref=f5e40]:
+        - paragraph [ref=f5e41]: A BETTER WAY TO EXPLORE
+        - heading "Your connections have a story." [level=2] [ref=f5e42]: Your connectionshave a story.
+        - paragraph [ref=f5e43]: Go beyond a list of names. Instagraph helps you explore the people and paths in the network available to your account.
+      - generic [ref=f5e44]:
+        - article [ref=f5e45]:
+          - generic [ref=f5e46]: "01"
+          - heading "Build your map" [level=3] [ref=f5e47]
+          - paragraph [ref=f5e48]: Start with a profile and see its available connections take shape.
+        - article [ref=f5e49]:
+          - generic [ref=f5e50]: "02"
+          - heading "Follow the paths" [level=3] [ref=f5e51]
+          - paragraph [ref=f5e52]: Explore people, mutual connections, and possible routes between them.
+        - article [ref=f5e53]:
+          - generic [ref=f5e54]: "03"
+          - heading "Keep it local" [level=3] [ref=f5e55]
+          - paragraph [ref=f5e56]: The app runs on your computer, where your graph and sessions are stored.
+    - generic [ref=f5e58]:
+      - paragraph [ref=f5e59]: GET STARTED
+      - heading "Your network is waiting to be explored." [level=2] [ref=f5e60]: Your network iswaiting to be explored.
+      - paragraph [ref=f5e61]: Run Instagraph locally with one command.
+      - generic [ref=f5e62]:
+        - code [ref=f5e63]: curl -fsSL https://raw.githubusercontent.com/Github11200/instagraph/main/install.sh | bash
+        - button "Copied" [ref=f5e64] [cursor=pointer]
+      - paragraph [ref=f5e65]:
+        - text: Requires Git and
+        - link "uv" [ref=f5e66] [cursor=pointer]:
+          - /url: https://docs.astral.sh/uv/getting-started/installation/
+        - text: on macOS or Linux.
+        - link "Review the installer" [ref=f5e67] [cursor=pointer]:
+          - /url: https://github.com/Github11200/instagraph/blob/main/install.sh
+        - text: before running.
+  - contentinfo [ref=f5e68]:
+    - link "instagraph" [ref=f5e69] [cursor=pointer]:
+      - /url: "#top"
+    - generic [ref=f5e75]: Made for curious people.
+    - link "GitHub ↗" [ref=f5e76] [cursor=pointer]:
+      - /url: https://github.com/Github11200/instagraph

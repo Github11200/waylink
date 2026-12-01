@@ -1,0 +1,104 @@
+- generic [ref=f2e2]:
+  - link "Skip to content" [ref=f2e3] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f2e4]:
+    - link "Instagraph home" [ref=f2e5] [cursor=pointer]:
+      - /url: "#top"
+      - text: instagraph
+      - generic [ref=f2e10]: .
+    - navigation "Main navigation" [ref=f2e11]:
+      - link "The idea" [ref=f2e12] [cursor=pointer]:
+        - /url: "#features"
+      - link "See it in action" [ref=f2e13] [cursor=pointer]:
+        - /url: "#demo"
+      - link "GitHub" [ref=f2e14] [cursor=pointer]:
+        - /url: https://github.com/Github11200/instagraph
+    - link "Get started" [ref=f2e18] [cursor=pointer]:
+      - /url: "#get-started"
+  - main [ref=f2e19]:
+    - generic [ref=f2e20]:
+      - generic [ref=f2e21]:
+        - generic [ref=f2e22]: A LITTLE MORE CONNECTED
+        - heading "Your network, in a new light." [level=1] [ref=f2e24]: Your network,in a new light.
+        - paragraph [ref=f2e25]: The people you know are closer than you think. See your Instagram and LinkedIn connections as a map, and explore the paths between them.
+        - generic [ref=f2e26]:
+          - generic [ref=f2e27]:
+            - generic [ref=f2e28]: GET STARTED LOCALLY
+            - generic [ref=f2e30]: MACOS / LINUX
+          - generic [ref=f2e31]:
+            - code [ref=f2e32]: $ curl -fsSL https://raw.githubusercontent.com/Github11200/instagraph/main/install.sh | bash
+            - button "Copy install command" [active] [ref=f2e33] [cursor=pointer]: Copied
+        - paragraph [ref=f2e34]:
+          - text: Requires Git and
+          - link "uv" [ref=f2e35] [cursor=pointer]:
+            - /url: https://docs.astral.sh/uv/getting-started/installation/
+          - text: .
+          - link "Review the installer" [ref=f2e36] [cursor=pointer]:
+            - /url: https://github.com/Github11200/instagraph/blob/main/install.sh
+          - text: before running.
+      - generic [aria-hidden] [ref=f2e37]:
+        - generic [ref=f2e41]: you
+        - generic [ref=f2e48]: A DIFFERENT WAY TO SEE YOUR WORLD ↗
+    - generic [ref=f2e50]:
+      - generic [ref=f2e51]:
+        - generic [ref=f2e52]:
+          - paragraph [ref=f2e53]: THE BIGGER PICTURE ✳
+          - heading [level=2] [ref=f2e54]:
+            - text: A little perspective
+            - emphasis [ref=f2e55]: changes everything.
+        - paragraph [ref=f2e56]: Follow the threads, find your people, and see where your worlds meet.
+      - generic [ref=f2e57]:
+        - generic [ref=f2e58]:
+          - generic [ref=f2e63]: instagraph / your network
+          - generic [ref=f2e64]: ● LOCAL VIEW
+        - generic "Instagraph demonstration using fictional graph data" [ref=f2e65]: Your browser does not support video.
+      - paragraph [ref=f2e66]: A look inside Instagraph · Demonstration uses fictional network data.
+    - region "People are connected. See how." [ref=f2e67]:
+      - generic [ref=f2e68]:
+        - generic [ref=f2e69]:
+          - paragraph [ref=f2e70]: A clearer view of your network
+          - heading [level=2] [ref=f2e72]:
+            - text: People are connected.
+            - emphasis [ref=f2e73]: See how.
+          - paragraph [ref=f2e74]: Instagraph turns the connections you can access on Instagram and LinkedIn into a map you can explore, one person at a time.
+        - generic [ref=f2e75]:
+          - img "Illustration of people connected in a network" [ref=f2e76]:
+            - generic [ref=f2e77]:
+              - generic [ref=f2e78]: YOUR NETWORK
+              - generic [ref=f2e79]: ● MAP VIEW
+            - generic [ref=f2e95]:
+              - generic [ref=f2e96]: YOU
+              - generic [ref=f2e98]: CONNECTIONS, IN CONTEXT
+          - generic [ref=f2e99]:
+            - paragraph [ref=f2e100]: 01 / THE MAP
+            - heading "From a list of names to a bigger picture." [level=3] [ref=f2e101]
+            - paragraph [ref=f2e102]: Start with a profile and watch your network take shape. Explore individual connections, reveal groups, and follow the threads between people.
+        - generic [ref=f2e103]:
+          - article [ref=f2e104]:
+            - paragraph [ref=f2e105]: 02 / FIND A PATH
+            - heading "See the connections between you." [level=3] [ref=f2e106]
+            - paragraph [ref=f2e107]: Choose two people to find a route through the connections already in your map. Search deeper when you want to explore further.
+          - article [ref=f2e108]:
+            - paragraph [ref=f2e109]: 03 / KEEP IT LOCAL
+            - heading "Your map, on your machine." [level=3] [ref=f2e110]
+            - paragraph [ref=f2e111]: Instagraph runs locally and saves your graph and login sessions on your computer. Instagram and LinkedIn data are kept separate.
+          - article [ref=f2e112]:
+            - paragraph [ref=f2e113]: 04 / EXPLORE AT YOUR PACE
+            - heading "Go where curiosity takes you." [level=3] [ref=f2e114]
+            - paragraph [ref=f2e115]: Expand a person’s available connections, filter the view, or export your graph to JSON. What you can see depends on the platform and your account.
+    - generic [ref=f2e117]:
+      - paragraph [ref=f2e118]: A SMALL WORLD, AFTER ALL
+      - heading [level=2] [ref=f2e119]:
+        - text: Go on.
+        - emphasis [ref=f2e120]: See the connections.
+      - paragraph [ref=f2e121]: A new way to explore your network is just one command away.
+      - link "Get Instagraph" [ref=f2e122] [cursor=pointer]:
+        - /url: "#get-started"
+  - contentinfo [ref=f2e123]:
+    - link "instagraph ." [ref=f2e124] [cursor=pointer]:
+      - /url: "#top"
+      - text: instagraph
+      - generic [ref=f2e129]: .
+    - generic [ref=f2e130]: Made for the connections that matter.
+    - link "View on GitHub ↗" [ref=f2e131] [cursor=pointer]:
+      - /url: https://github.com/Github11200/instagraph
